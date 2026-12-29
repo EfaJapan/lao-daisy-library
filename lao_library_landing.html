@@ -290,6 +290,27 @@ img { max-width: 100%; }
   </div>
 </section>
 
+<!-- 2026-12-30: trial books, without registration (Config trial_books). Hidden when there are none -->
+<section class="block" id="try" hidden>
+  <div class="wrap">
+    <div class="sec-title"><span class="bubble bg-sun">▶️</span><h2>ລອງອ່ານເລີຍ — ບໍ່ຕ້ອງລົງທະບຽນ<span class="en">Try a book — no registration</span></h2></div>
+    <p style="margin:-6px 0 14px;font-size:.95em">ກົດປຶ້ມ ແລ້ວອ່ານໄດ້ທັນທີ.<span class="en">Tap a book and start reading.</span></p>
+    <div class="try-row" id="try-row"></div>
+    <p class="try-more"><a href="register.html?from=top">✏️ ລົງທະບຽນຟຣີ ເພື່ອອ່ານປຶ້ມທັງໝົດ <span id="try-n"></span></a><span class="en">Register for free to read all the books</span></p>
+  </div>
+</section>
+<style>
+.try-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:760px}
+.try-card{display:flex;flex-direction:column;background:#fff;border:3px solid #F7D9A8;border-radius:20px;overflow:hidden;text-decoration:none;color:#1A2E45;font-weight:700;line-height:1.6}
+.try-card:hover,.try-card:focus-visible{border-color:#F39800}
+.try-card img,.try-card .ph{width:100%;aspect-ratio:1;object-fit:cover;background:#E6F2FA;display:grid;place-items:center;font-size:48px}
+.try-card .t{padding:10px 12px 0;font-size:.95em;flex:1}
+.try-card .g{margin:10px 12px 12px;background:#F39800;border-radius:12px;text-align:center;padding:8px}
+.try-more{margin-top:16px;font-weight:700}
+.try-more .en{font-weight:400}
+@media (max-width:360px){.try-row{grid-template-columns:1fr 1fr;gap:10px}}
+</style>
+
 <section class="lr-news-section" id="lr-news" hidden><div class="lr-news-in">
   <h2 class="lr-news-h">📢 ຂ່າວ <span>News</span></h2>
   <ul class="lr-news-list" id="lr-news-list"></ul>
@@ -350,25 +371,28 @@ img { max-width: 100%; }
 <footer class="site-footer">
   <div class="wrap">
     <div id="landing-orgs-container"></div>
+    <p class="ou-note" style="font-size:.78em;color:#546E7A;line-height:1.7;margin:12px 0 0">📊 ພວກເຮົາບັນທຶກການນຳໃຊ້ຫ້ອງສະໝຸດ (ປຶ້ມທີ່ເປີດ, ໜ້າທີ່ອ່ານ, ເວລາ, ປະເພດເຄື່ອງ) ເພື່ອປັບປຸງຫ້ອງສະໝຸດ. ບັນທຶກນີ້ ບໍ່ມີຊື່ ແລະ ອີເມລ.<span class="en" style="display:block">We record how the library is used (books opened, pages read, time, type of device) to improve it. These records have no names or email addresses.</span></p>
     <div class="footer-copy">© 2026 Lao Multimedia DAISY Library | System Development: <a href="https://www.efa-japan.org" target="_blank" rel="noopener">EFA Japan</a> — <a href="mailto:info@efa-japan.org">info@efa-japan.org</a></div>
   </div>
 </footer>
 
+<script>window.OU_CFG = { api: 'https://script.google.com/macros/s/AKfycbxBFg8t1XfQo-Oh80-yQMD2jaPpUqfLEVIWRpcZz8SvDdZuNC3FYboGSHpkRxmt_uWlaA/exec', prefix: 'lo', page: 'landing' };</script>
+<script src="library_usage.js?v=1"></script>
 <script>
 // ================================================================
 // LIB — shared by lao_library_landing.html and library_lo.html (2026-11)
-//   ・API calls with retry and timeout
-//   ・Book list / config kept in localStorage → shown at once, refreshed in background
-//   ・Session (sessionStorage) shared between the two pages (same origin)
+//   - API calls with retry and timeout
+//   - Book list / config kept in localStorage → shown at once, refreshed in background
+//   - Session (sessionStorage) shared between the two pages (same origin)
 // ================================================================
 var LIB = (function () {
   var API = 'https://script.google.com/macros/s/AKfycbxBFg8t1XfQo-Oh80-yQMD2jaPpUqfLEVIWRpcZz8SvDdZuNC3FYboGSHpkRxmt_uWlaA/exec';
   var CATALOG_URL = 'https://efajapan.github.io/lao-daisy-library/library_lo.html';
-  var KEY_EMAIL = 'lib_user_email';       // 既存と同じキー（前回のメールを引き継ぐ）
-  var KEY_SESSION = 'lib_user';           // 既存と同じキー（sessionStorage）
+  var KEY_EMAIL = 'lib_user_email';       // same key as before (keeps the last email address)
+  var KEY_SESSION = 'lib_user';           // same key as before (sessionStorage)
   var KEY_BOOKS = 'lo_books_cache_v2';   // v1.3: v1 is removed below
   var KEY_CONFIG = 'lo_config_cache_v1';
-  var BOOKS_MAX_AGE = 7 * 24 * 3600 * 1000;    // 1週間より古い控えは使わない
+  var BOOKS_MAX_AGE = 7 * 24 * 3600 * 1000;    // a saved list older than one week is not used
   var CONFIG_MAX_AGE = 30 * 24 * 3600 * 1000;
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -376,7 +400,7 @@ var LIB = (function () {
   function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  // 通信の一時的な失敗に備え、最大3回まで問い合わせ直す（1回25秒で打ち切り）
+  // asks up to 3 times when the connection fails (25 seconds each)
   function fetchJsonWithRetry(url, tries) {
     tries = tries || 3;
     var attempt = function (i) {
@@ -427,7 +451,7 @@ var LIB = (function () {
     if (configPromise) return configPromise;
     configPromise = fetchJsonWithRetry(API + '?action=config', 2).then(function (cfg) {
       if (cfg && typeof cfg === 'object') {
-        // 表示に使う項目だけを控える（メールアドレス等は保存しない）
+        // keep only what is shown on the page (no email addresses)
         var keep = {};
         Object.keys(cfg).forEach(function (k) {
           if (/^org_\d+_(name|logo_url|link|order|category)$/.test(k) || k === 'new_arrival_days') keep[k] = cfg[k];
@@ -490,7 +514,7 @@ var LIB = (function () {
         list.map(function (o) {
           var src = driveThumb(o.logo, 120);
           var plain = o.name.replace(/<[^>]+>/g, ' ');
-          // 名前の <br> は表示用にそのまま使う（設定シート・既定値とも管理者が入力した値）
+          // <br> in a name is kept (the names are typed by the operators in the Config sheet)
           var shown = o.name.replace(/<(?!br\s*\/?>)[^>]*>/gi, '');
           return '<a class="org-chip" href="' + esc(o.link) + '" target="_blank" rel="noopener">' +
             (src ? '<img src="' + esc(src) + '" alt="' + esc(plain) + '" loading="lazy">' : '') +
@@ -527,7 +551,33 @@ function renderOrgs(cfg) {
 renderOrgs(LIB.cachedConfig() || {});
 LIB.fetchConfig().then(function (cfg) { if (cfg) renderOrgs(cfg); });
 
-// 本の一覧を先に読み込んでおく（ログイン後すぐ表示するため）
+// ================================================================
+// TRIAL BOOKS (2026-12-30) — books with an open licence, chosen in the Config sheet (trial_books)
+// ================================================================
+(function () {
+  var KEY = 'lo_try_books_v1';
+  function show(d) {
+    var box = document.getElementById('try'), e = LIB.esc;
+    if (!d || !Array.isArray(d.books) || !d.books.length || !d.total) { box.hidden = true; return; }
+    document.getElementById('try-row').innerHTML = d.books.slice(0, 8).map(function (b) {
+      var src = LIB.driveThumb(b.Cover_Image, 400);
+      return '<a class="try-card" href="library_lo.html?try=' + encodeURIComponent(b.ID) + '&k=' + encodeURIComponent(b.file_key || '') + '">' +
+        (src ? '<img src="' + e(src) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;ph&quot;>📖</span>\'">' : '<span class="ph">📖</span>') +
+        '<span class="t">' + e(b.Title) + '</span><span class="g">▶ ອ່ານ / Read</span></a>';
+    }).join('');
+    document.getElementById('try-n').textContent = '(' + d.total + ' ຫົວ)';
+    box.hidden = false;
+  }
+  try { show(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (x) {}
+  LIB.fetchJsonWithRetry(LIB.API + '?action=books&trial=1', 2).then(function (j) {
+    if (!j || Array.isArray(j) || j.error) return;                    // the library script is older than v1.6: no trial books
+    var d = { total: j.total, books: j.books.map(function (b) { return { ID: b.ID, Title: b.Title, Cover_Image: b.Cover_Image, file_key: b.file_key }; }) };
+    show(d); if (location.hash === '#try') document.getElementById('try').scrollIntoView();
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (x) {}
+  }).catch(function () {});
+})();
+
+// load the book list early, so that it is shown at once after the login
 setTimeout(function () { LIB.fetchBooks().catch(function () {}); }, 300);
 
 // ================================================================
@@ -566,7 +616,7 @@ setTimeout(function () { LIB.fetchBooks().catch(function () {}); }, 300);
     if (!email) { showError('ກະລຸນາໃສ່ອີເມລ ກ່ອນເດີ້.<span class="en">Please enter your email.</span>'); inp.focus(); return; }
     LIB.lsSet(LIB.KEY_EMAIL, email);
     btn.disabled = true; label.textContent = '⏳ ລໍຖ້າແດ່...';
-    // ログイン確認と本の一覧を同時に問い合わせる
+    // ask for the login and the book list at the same time
     var books = LIB.fetchBooks().catch(function () {});
     LIB.auth(email).then(function (data) {
       if (data && data.ok) {
@@ -574,16 +624,19 @@ setTimeout(function () { LIB.fetchBooks().catch(function () {}); }, 300);
         try { if (data.token) localStorage.setItem('lo_lr_token_v1', JSON.stringify({ token: data.token, exp: data.exp }));
               if (typeof data.reader === 'boolean') localStorage.setItem('lo_lr_reader', data.reader ? '1' : '0');
               if (data.token && data.attr_needed && Array.isArray(data.attr_choices)) localStorage.setItem('lo_lr_attr_ask', JSON.stringify(data.attr_choices)); } catch (e) {}
+        try { if (window.OU) OU.ev('login_ok'); } catch (e) {}
         LIB.saveSession({ email: email, name: data.name || '' });
-        // 一覧が届くのを少しだけ待ってから移動（届いていればカタログがすぐ表示される）
+        // wait a moment for the list before moving (then the catalog is shown at once)
         return Promise.race([books, LIB.sleep(2500)]).then(function () {
           window.location.href = LIB.CATALOG_URL + '?email=' + encodeURIComponent(email) + '&auth=1';
         });
       }
+      try { if (window.OU) OU.ev('login_refused', { det: 'not registered' }); } catch (e) {}
       showError('ອີເມລນີ້ ຍັງບໍ່ໄດ້ລົງທະບຽນ.<span class="en">This email is not registered.</span>' +
         '<a href="register.html">→ ລົງທະບຽນ ຢູ່ນີ້ / Register here</a>');
       reset();
     }).catch(function () {
+      try { if (window.OU) OU.ev('login_error', { det: 'connection' }); } catch (e) {}
       showError('ເຊື່ອມຕໍ່ບໍ່ໄດ້. ກະລຸນາລອງໃໝ່ອີກເທື່ອໜຶ່ງ.<span class="en">Connection failed. Please try again.</span>');
       reset();
     });
