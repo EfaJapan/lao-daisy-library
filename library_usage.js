@@ -56,18 +56,20 @@
     set('q', '[]');
     if (leaving === true && navigator.sendBeacon && navigator.sendBeacon(C.api, body)) return;
     fetch(C.api, { method: 'POST', body: body, mode: 'no-cors', keepalive: true }).catch(function () {
+      if (going) return;                                               // the page was closed after sending: it has arrived, do not send twice
       set('q', JSON.stringify(q.concat(queue()).slice(-60)));             // try again with the next action
     });
   }
 
   // time on the page: only while it is visible
-  var shown = document.visibilityState === 'visible' ? Date.now() : 0, sec = 0, left = false;
+  var shown = document.visibilityState === 'visible' ? Date.now() : 0, sec = 0, left = false, going = false;
   function leave() {
+    going = true;
     if (shown) { sec += (Date.now() - shown) / 1000; shown = 0; }
     if (sec >= 1 && !left) { left = true; ev('page_leave', { sec: Math.min(Math.round(sec), 7200) }); sec = 0; }
     clearTimeout(ev.t); flush(true);
   }
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leave(); else { shown = Date.now(); left = false; } });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leave(); else { shown = Date.now(); left = false; going = false; } });
   window.addEventListener('pagehide', leave);
   window.addEventListener('online', function () { flush(); });
 
