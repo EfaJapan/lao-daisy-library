@@ -104,6 +104,7 @@
       <div class="hp" aria-hidden="true"><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
       <button type="submit" class="submit" id="go">📚 ລົງທະບຽນ ແລະ ເຂົ້າຫ້ອງສະໝຸດ<span class="en" style="color:#fff">Register and open the library</span></button>
       <div class="sum" id="sum"></div>
+      <p class="ou-note" style="font-size:.78em;color:#546E7A;line-height:1.7;margin:12px 0 0">📊 ພວກເຮົາບັນທຶກການນຳໃຊ້ຫ້ອງສະໝຸດ (ປຶ້ມທີ່ເປີດ, ໜ້າທີ່ອ່ານ, ເວລາ, ປະເພດເຄື່ອງ) ເພື່ອປັບປຸງຫ້ອງສະໝຸດ. ບັນທຶກນີ້ ບໍ່ມີຊື່ ແລະ ອີເມລ.<span class="en" style="display:block">We record how the library is used (books opened, pages read, time, type of device) to improve it. These records have no names or email addresses.</span></p>
       <p class="login">ລົງທະບຽນແລ້ວບໍ? / Already registered? <a href="lao_library_landing.html">ເຂົ້າສູ່ລະບົບ / Log in</a></p>
     </form>
   </div>
@@ -115,6 +116,8 @@
     <button type="button" id="done-go">📚 ເຂົ້າຫ້ອງສະໝຸດເລີຍ / Go to the library</button>
   </div>
   
+<script>window.OU_CFG = { api: 'https://script.google.com/macros/s/AKfycbxBFg8t1XfQo-Oh80-yQMD2jaPpUqfLEVIWRpcZz8SvDdZuNC3FYboGSHpkRxmt_uWlaA/exec', prefix: 'lo', page: 'register' };</script>
+<script src="library_usage.js?v=1"></script>
 <script>
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbxBFg8t1XfQo-Oh80-yQMD2jaPpUqfLEVIWRpcZz8SvDdZuNC3FYboGSHpkRxmt_uWlaA/exec';
@@ -128,6 +131,7 @@
   var ATTR = [['Child / ເດັກນ້ອຍ', '🧒'], ['Parent or family / ພໍ່ແມ່ ຫຼື ຄອບຄົວ', '👪'], ['Teacher / ຄູ', '🏫'], ['Librarian / ບັນນາຮັກ', '📚'],
     ['Support organization / ອົງການຊ່ວຍເຫຼືອ', '🤝'], ['Other / ອື່ນໆ', '✨']];
   var $ = function (id) { return document.getElementById(id); };
+  function ou(n, o) { try { if (window.OU) OU.ev(n, o); } catch (e) {} }   // usage record (library_usage.js)
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function lo(v) { var p = v.split(' / '); return p.slice(1).join(' / ') || v; }
   function en(v) { return v.split(' / ')[0]; }
@@ -167,12 +171,14 @@
     if (!picked($('gender')).length) bad.push('gender');
     if (!$('province').value) bad.push('province');
     ['name', 'email', 'birth', 'gender', 'province'].forEach(function (k) { $('b-' + k).classList.toggle('err', bad.indexOf(k) >= 0); });
+    if (bad.length) ou('register_invalid', { det: bad.join(', ') });
     if (bad.length) $('b-' + bad[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
     return !bad.length;
   }
   function showSum(t) { $('sum').innerHTML = t; $('sum').style.display = t ? 'block' : 'none'; }
 
   function finish(res, email) {
+    ou('register_done', { det: res.existed ? 'already a member' : 'new' });
     try {
       if (res.token) localStorage.setItem('lo_lr_token_v1', JSON.stringify({ token: res.token, exp: res.exp }));
       if (typeof res.reader === 'boolean') localStorage.setItem('lo_lr_reader', res.reader ? '1' : '0');
@@ -185,6 +191,9 @@
     $('done-go').onclick = function () { location.href = url; };
     setTimeout(function () { location.href = url; }, 2500);
   }
+
+  var started = false;
+  $('f').addEventListener('input', function () { if (!started) { started = true; ou('register_start'); } });
 
   var sending = false;
   $('f').addEventListener('submit', function (ev) {
@@ -202,6 +211,7 @@
       fetch(API, { method: 'POST', body: body }).then(function (r) { return r.json(); }).then(function (res) {
         if (res && res.ok && res.token !== undefined) return finish(res, email);
         if (res && res.ok) return finish(res, email);
+        ou('register_failed', { det: String((res && (res.field || res.error)) || 'unknown') });
         var map = { name: 'name', email: 'email', birth: 'birth', gender: 'gender', province: 'province' };
         if (res && map[res.field]) { $('b-' + map[res.field]).classList.add('err'); $('b-' + map[res.field]).scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         else if (res && res.error === 'busy') showSum('ມີຄົນລົງທະບຽນຫຼາຍ. ກະລຸນາລອງໃໝ່ໃນ 1 ຊົ່ວໂມງ.<br>Too many registrations now. Please try again later.');
@@ -209,6 +219,7 @@
         done();
       }).catch(function () {
         if (tries < 2) return setTimeout(send, 1500);
+        ou('register_failed', { det: 'connection' });
         showSum('ເຊື່ອມຕໍ່ບໍ່ໄດ້. ກວດເບິ່ງອິນເຕີເນັດ ແລ້ວກົດອີກຄັ້ງ.<br>Connection failed. Check the internet and try again.');
         done();
       });

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao+Looped:wght@400;700&display=swap">
-<!-- 描画前に判定：ログイン済み（またはランディングから auth=1 で来た）ならログイン画面を最初から隠す -->
+<!-- before drawing: already logged in (or coming from the top page with auth=1) → the login form is hidden from the start -->
 <script>window.LR_FORCE_READER = false; window.LR_DEFAULT_READER = true; window.LR_NEWS_DATE = '2026-11-20';</script>
 <script>
 (function () {
@@ -526,16 +526,17 @@ img { max-width: 100%; }
   <div class="wrap">
     <div class="notice" style="margin-bottom:18px"><span>🔒</span><div><b>ປຶ້ມເຫຼົ່ານີ້ ໃຊ້ອ່ານເອງເທົ່ານັ້ນ. ຫ້າມແກ້ໄຂ, ຫ້າມຂາຍ, ຫ້າມສົ່ງຕໍ່ໃຫ້ຄົນອື່ນ.</b><span class="en">Redistribution, resale or modification of e-books is strictly prohibited by law. Books in this library are made accessible and shared with permission from their copyright holders.</span></div></div>
     <div id="footer-orgs"></div>
+    <p class="ou-note" style="font-size:.78em;color:#546E7A;line-height:1.7;margin:12px 0 0">📊 ພວກເຮົາບັນທຶກການນຳໃຊ້ຫ້ອງສະໝຸດ (ປຶ້ມທີ່ເປີດ, ໜ້າທີ່ອ່ານ, ເວລາ, ປະເພດເຄື່ອງ) ເພື່ອປັບປຸງຫ້ອງສະໝຸດ. ບັນທຶກນີ້ ບໍ່ມີຊື່ ແລະ ອີເມລ.<span class="en" style="display:block">We record how the library is used (books opened, pages read, time, type of device) to improve it. These records have no names or email addresses.</span></p>
     <div class="footer-copy">© 2026 Lao Multimedia DAISY Library | System: EFA Japan (info@efa-japan.org)</div>
   </div>
 </footer>
 
-<!-- 2026-11-16：新刊の段を左へ自動で流す -->
+<!-- 2026-11-16: the row of new books moves to the left by itself -->
 <style>.shelf-row.od-auto { scroll-snap-type: none; }</style>
 <script>
 (function () {
   var S = { raf: 0, html: null, x: 0, half: 0, hold: 0, hover: false, focus: false, vis: true, bound: false };
-  var SPEED = 0.028;   // 1秒に 28px ほど
+  var SPEED = 0.028;   // about 28px per second
   function row() { return document.getElementById('new-arrivals-grid'); }
   function reduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   window.odNewSet = function (html) {
@@ -549,7 +550,7 @@ img { max-width: 100%; }
     var r = row(); if (!r || reduced()) return;
     stop();
     [].slice.call(r.querySelectorAll('.od-clone')).forEach(function (c) { c.parentNode.removeChild(c); });
-    if (!r.offsetParent || r.scrollWidth <= r.clientWidth + 8) return;     // 見えていない・1画面に収まる
+    if (!r.offsetParent || r.scrollWidth <= r.clientWidth + 8) return;     // not visible, or everything fits on the screen
     var orig = [].slice.call(r.children);
     orig.forEach(function (c) {
       var d = c.cloneNode(true); d.className += ' od-clone'; d.setAttribute('aria-hidden', 'true'); d.inert = true;
@@ -582,7 +583,7 @@ img { max-width: 100%; }
     r.addEventListener('wheel', function () { hold(3000); }, { passive: true });
     r.addEventListener('focusin', function () { S.focus = true; });
     r.addEventListener('focusout', function () { S.focus = false; });
-    r.addEventListener('scroll', function () {           // 指で動かしても、つなぎ目で切れない
+    r.addEventListener('scroll', function () {           // no gap at the joint when moved by hand
       if (!S.half) return;
       if (r.scrollLeft >= S.half) r.scrollLeft -= S.half;
       else if (r.scrollLeft <= 0 && performance.now() < S.hold) r.scrollLeft += S.half;
@@ -600,9 +601,9 @@ img { max-width: 100%; }
 <!-- ============================================================
      "Read here" for the Lao DAISY Library (v1.3, 2026-11) — bookshelf, reader, settings, About you
      Base: the bilingual library module (efajapan.github.io/ourdaisy, 2026-11-13, incl. the Safari fixes)
-     ・The book is saved on the device (IndexedDB) and read there (not streaming)
-     ・The book comes from GAS action=book (members only, with the pass). Drive links are not used
-     ・The font inside the EPUB (Phetsarath OT) is used for the page
+     - The book is saved on the device (IndexedDB) and read there (not streaming)
+     - The book comes from GAS action=book (members only, with the pass). Drive links are not used
+     - The font inside the EPUB (Phetsarath OT) is used for the page
      ============================================================ -->
 <style>
 #lrv{--efa-blue:#0065A4;--efa-light:#E6F2FA;--efa-accent:#F39800;--ink:#1A2E45;--bg:#FFFDF7;--panel:#fff;--line:#B8D9F0;--btn:#E6F2FA;--sub:#546E7A;--hl:#FFEF7A;--hlink:#000;--fs:22px;--lh:1.9;
@@ -647,6 +648,26 @@ img { max-width: 100%; }
 #lrv .lr-page p{color:var(--ink)}
 #lrv .lr-page [data-par]{cursor:pointer;border-radius:6px}
 #lrv .lr-page .mo-active{background:var(--hl);color:var(--hlink);box-shadow:0 0 0 3px var(--hl)}
+/* 2026-12-30: "Read" on the cover, and arrows on both sides on a computer */
+#lrv .lr-page figure.lr-cov{position:relative;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
+#lrv .lr-covplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:clamp(78px,48%,132px);aspect-ratio:1;padding:0;border-radius:50%;background:rgba(243,152,0,.94);color:#fff;font-size:21px;font-weight:800;line-height:1.3;box-shadow:0 0 0 7px rgba(255,255,255,.88),0 8px 24px rgba(0,0,0,.32)}
+#lrv .lr-covplay .ic{display:block;font-size:46px;line-height:1.05}
+@media (max-width:560px){#lrv .lr-covplay{font-size:15px;box-shadow:0 0 0 5px rgba(255,255,255,.88),0 6px 18px rgba(0,0,0,.3)}#lrv .lr-covplay .ic{font-size:30px}}
+#lrv .lr-covplain{text-align:center;padding:24px 0}#lrv .lr-covplain .lr-covplay{position:static;transform:none;height:132px}
+#lrv:not(.atcover) .lr-covplay{display:none}
+#lrv .lr-side{display:none}
+@media (min-width:1000px){
+#lrv .lr-read{position:relative}
+#lrv .lr-side{display:flex;align-items:center;justify-content:center;position:absolute;top:calc(50% - 90px);width:76px;height:104px;border-radius:22px;background:var(--btn);border:2px solid var(--line);font-size:44px;font-weight:700;line-height:1}
+#lrv .lr-side:hover{background:#F39800;color:#fff}
+#lrv .lr-side:disabled{visibility:hidden}
+#lrv #lr-sidep{left:calc(50% - 486px)}#lrv #lr-siden{right:calc(50% - 486px)}
+}
+/* 2026-12-30: after a trial book */
+.lr-tryend{background:#FFF8EC;border:3px solid #F39800;border-radius:20px;padding:18px 16px;margin-bottom:18px;text-align:center;line-height:1.7}
+.lr-tryend b{display:block;font-size:1.2em}
+.lr-tryend a{display:inline-block;margin:10px 4px 0;padding:12px 18px;border-radius:14px;font-weight:800;text-decoration:none;background:#F39800;color:#1A2E45}
+.lr-tryend a.sub{background:#E6F2FA;color:#0065A4}
 #lrv .lr-bookbar{height:6px;background:var(--btn)}#lrv .lr-bookbar i{display:block;height:100%;background:#F39800;transition:width .3s}
 #lrv .lr-pg{font-size:13px;color:var(--sub);text-align:center;padding-top:4px}
 #lrv .lr-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:2px solid var(--line);max-width:780px;width:100%;margin:0 auto}
@@ -681,7 +702,7 @@ img { max-width: 100%; }
 .lr-spin{width:56px;height:56px;border:7px solid #E6F2FA;border-top-color:#F39800;border-radius:50%;animation:lrsp 1s linear infinite}
 @keyframes lrsp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.lr-spin{animation:none}}
-/* おしらせ */
+/* notices */
 .lr-news-section{background:#FFF8EC;padding:26px 16px;border-top:4px solid #F39800}
 .lr-news-in{max-width:860px;margin:0 auto}
 .lr-news-h{font-size:22px;color:#004070;margin:0 0 12px;font-weight:800}
@@ -699,17 +720,19 @@ img { max-width: 100%; }
 .lr-news-cat b{display:block;font-size:16px}
 .lr-news-cat small{color:#546E7A}
 .lr-news-cat button{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:18px;border:0;background:#F7D9A8;font-size:16px;cursor:pointer}
-/* 本のカードのボタン */
+/* buttons on the book card */
 .lr-btn-read{display:block;width:100%;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:16px;min-height:52px;border-radius:14px;background:#F39800;color:#fff;padding:8px}
 .lr-btn-read:hover{filter:brightness(1.05)}
 .lr-btn-dl{display:block;width:100%;margin:4px 0 0;padding:8px 4px;min-height:44px;background:none;border:0;color:#0065A4;font:inherit;font-size:13px;line-height:1.4;text-decoration:underline;cursor:pointer}
 @media (max-width:560px){.lr-btn-dl .lr-dl-sub{display:none}}
 .lr-shelf-btn{margin-right:6px}
 .lr-beta{position:fixed;left:8px;bottom:8px;z-index:1500;background:#F39800;color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;font-family:sans-serif}
-</style>
 #lrv [hidden]{display:none!important}
 .lr-shelf-btn{cursor:pointer}
 </style>
+
+<script>window.OU_CFG = { api: 'https://script.google.com/macros/s/AKfycbxBFg8t1XfQo-Oh80-yQMD2jaPpUqfLEVIWRpcZz8SvDdZuNC3FYboGSHpkRxmt_uWlaA/exec', prefix: 'lo', page: 'library' };</script>
+<script src="library_usage.js?v=1"></script>
 
 <div id="lrv" aria-hidden="true">
   <div class="lr-head">
@@ -725,6 +748,9 @@ img { max-width: 100%; }
   <div class="lr-read">
     <div class="lr-bookbar"><i id="lr-bookbar"></i></div>
     <div class="lr-page" id="lr-page"></div>
+    <!-- arrows for a computer: the same as the buttons below, so not read by screen readers -->
+    <button type="button" class="lr-side" id="lr-sidep" tabindex="-1" aria-hidden="true">‹</button>
+    <button type="button" class="lr-side" id="lr-siden" tabindex="-1" aria-hidden="true">›</button>
     <div class="lr-pg" id="lr-pg"></div>
     <div class="lr-bar">
       <button id="lr-prev" aria-label="ໜ້າກ່ອນ / Previous page"><span class="ic">⏮</span>ໜ້າ<br>ກ່ອນ</button>
@@ -802,6 +828,7 @@ img { max-width: 100%; }
 <script>
 (function () {
 'use strict';
+const OUev = (n, o) => { try { window.OU && OU.ev(n, o); } catch (e) {} };   // usage record (library_usage.js)
 const $ = id => document.getElementById(id);
 const safe = (fn, d) => { try { return fn(); } catch (e) { return d; } };
 const au = $('lr-au'), V = $('lrv');
@@ -830,7 +857,7 @@ async function fetchBig(p) {
       if (j && j.error) throw new Error(String(j.error));
       return j;
     } catch (e) {
-      last = e; if (/auth|bad_id|not_found|no_file|too_large/.test(String(e && e.message))) throw e;
+      last = e; if (/auth|bad_id|not_found|no_file|too_large|busy/.test(String(e && e.message))) throw e;
     } finally { if (timer) clearTimeout(timer); }
   }
   throw last || new Error('network');
@@ -839,10 +866,10 @@ async function fetchBig(p) {
 const api = (p, n) => LIB.fetchJsonWithRetry(LIB.API + '?' + new URLSearchParams(p), n || 2).then(j => {
   if (j && j.error) throw new Error(String(j.error)); return j; });
 
-// ── 通行証（90日。端末に覚えておく） ──
+// ── pass (90 days, kept on the device) ──
 const LR = window.LR = {
   forceReader: !!window.LR_FORCE_READER,
-  // GAS の LR_READER_ENABLED（前回の値を端末に覚えておき、最初の表示からそろえる）
+  // Config reader_enabled (the last value is kept on the device, so the first view is right)
   serverReader: (function () { const v = safe(() => localStorage.getItem('lo_lr_reader'), null);
                                return v === null ? !!window.LR_DEFAULT_READER : v === '1'; })(),
   setServerReader(on) { LR.serverReader = !!on; safe(() => localStorage.setItem('lo_lr_reader', on ? '1' : '0')); },
@@ -851,14 +878,14 @@ const LR = window.LR = {
   saveToken(t, exp) { safe(() => localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: t, exp: exp }))); },
   clearToken() { safe(() => localStorage.removeItem(TOKEN_KEY)); },
   readerFlag() { return LR.forceReader || LR.serverReader; },
-  // 本のカードに「よむ」を出すのは、通行証があるときだけ（通行証が出ない古いGASのときは、今までのダウンロードに戻る）
+  // "Read" is on the card only with a pass (without one: download, as before)
   readerOn() { return LR.readerFlag() && !!LR.token(); },
   // a session from before v1.3 has no pass: get one quietly with the saved email (same check as the login)
   ensureToken(email) {
     if (LR.token() || !email) return Promise.resolve(!!LR.token());
     return LIB.auth(email).then(res => { LR.onAuth(res); return !!LR.token(); }).catch(() => false);
   },
-  onAuth(res) {   // ログインの返事を受けとったとき（library の checkEmailWithRetry から呼ぶ）
+  onAuth(res) {   // called when the login answer has arrived
     if (!res || !res.ok) return;
     if (res.token) LR.saveToken(res.token, res.exp);
     if (typeof res.reader === 'boolean') LR.setServerReader(res.reader);
@@ -866,8 +893,8 @@ const LR = window.LR = {
   }
 };
 
-function toast(msg, retry) {
-  $('lr-toasttx').textContent = msg; $('lr-toastbtn').hidden = !retry; $('lr-toastbtn').textContent = 'ລອງອີກ / Retry'; $('lr-toast').style.display = 'block';
+function toast(msg, retry, label) {
+  $('lr-toasttx').textContent = msg; $('lr-toastbtn').hidden = !retry; $('lr-toastbtn').textContent = label || 'ລອງອີກ / Retry'; $('lr-toast').style.display = 'block';
   $('lr-toastbtn').onclick = () => { $('lr-toast').style.display = 'none'; retry && retry(); };
   clearTimeout(toast.t); if (!retry) toast.t = setTimeout(() => $('lr-toast').style.display = 'none', 3500);
 }
@@ -875,7 +902,7 @@ const busy = (on, tx) => { $('lr-busy').classList.toggle('on', on); if (tx) $('l
 const device = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios'
   : /Android/.test(navigator.userAgent) ? 'android' : /Windows/.test(navigator.userAgent) ? 'windows' : 'other';
 
-// ── 本だな（IndexedDB） ──
+// ── bookshelf (IndexedDB) ──
 const DB = (() => {
   let p;
   const open = () => p || (p = new Promise((ok, ng) => {
@@ -890,7 +917,7 @@ const DB = (() => {
            get: id => tx('readonly', s => s.get(id)), del: id => tx('readwrite', s => s.delete(id)) };
 })();
 
-// ── JSZip は、はじめて本を開くときだけ読み込む（図書館のページを重くしない） ──
+// ── JSZip is loaded only when the first book is opened (keeps the page light) ──
 let zipReady;
 function needZip() {
   if (window.JSZip) return Promise.resolve();
@@ -902,19 +929,21 @@ function needZip() {
   }));
 }
 
-// ── 本を受け取る（GAS の action=book）。だめなときは3回までやり直す ──
+// ── get a book (GAS action=book) ──
 async function fetchBook(book) {
   const token = LR.token();
-  if (!token) { LR.authLost(); throw new Error('auth'); }
-  const j = await fetchBig({ action: 'book', token: token, id: book.id });
+  if (!token && !book.trial) { LR.authLost(); throw new Error('auth'); }
+  const j = await fetchBig(token ? { action: 'book', token: token, id: book.id } : { action: 'book', trial: 1, id: book.id });
   const bin = atob(j.b64), u8 = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
   return { blob: new Blob([u8], { type: 'application/epub+zip' }), fileId: j.file_key || j.fileId, name: j.name };
 }
-// 本だなにあり、同じ版（FileID）ならそれを使う。違えば（公開し直した本）受け取り直す
-// 本だなは 端末の中に たまるので、多くなりすぎたら しばらく読んでいない本から 自動で消す（いま開く本は消さない）
-//   消しても、もう一度「よむ」を押せば 受け取り直せる。ダウンロードしたファイル（端末のフォルダ）には さわらない
+// a book on the shelf is used when it is the same file; a corrected book is downloaded again
+// when the shelf gets too big, the books not read for the longest time are removed (never the book being opened)
+//   a removed book can be opened again with "Read". Files downloaded to the device are not touched
 const SHELF_MAX_BOOKS = 20, SHELF_MAX_BYTES = 200 * 1024 * 1024;
+// 2026-12-30: "About this book" (bookinfo) moved from the first page to the last. The place kept on the shelf is moved once
+const ordFix = r => { if (r && r.ord !== 2) { r.last = Math.max(0, (r.last || 0) - 1); r.maxPage = Math.max(0, (r.maxPage || 0) - 1); if (r.total > 1) r.total--; r.ord = 2; } return r; };
 const recSize = r => (r && r.blob && r.blob.size) || 0;
 const mb = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + 'MB';
 const BUSY_DL = '⬇ ກຳລັງດາວໂຫຼດ… / Downloading…<br><span id="lr-busy-mb" style="font-size:14px;font-weight:400"></span>';
@@ -928,8 +957,10 @@ async function trimShelf(keepId) {
   }
 }
 async function getBookRec(book) {
-  const old = await DB.get(book.id).catch(() => null);
-  if (old && old.blob && (!book.fileId || old.fileId === book.fileId)) return old;
+  const old = ordFix(await DB.get(book.id).catch(() => null)), t0 = Date.now();
+  // a trial book opened without its file mark: get it again after 7 days (so that a corrected book arrives)
+  const stale = book.trial && !book.fileId && old && Date.now() - (old.got || 0) > 7 * 864e5;
+  if (old && old.blob && !stale && (!book.fileId || old.fileId === book.fileId)) { OUev('book_ready', { book: book.id, val: 0, det: 'shelf' }); return old; }
   busy(true, '📖 ກຳລັງກຽມປຶ້ມ…<br><span style="font-size:14px;font-weight:400">ປຶ້ມທີ່ເປີດຄັ້ງທຳອິດ ລໍຖ້າໜ້ອຍໜຶ່ງເດີ້ (ປະມານ 10–30 ວິນາທີ) / Getting your book… (about 10–30 seconds)</span><br><span id="lr-busy-mb" style="font-size:14px;font-weight:400"></span>');
   try {
     const got = await fetchBook(book);
@@ -937,14 +968,15 @@ async function getBookRec(book) {
     const b = await parseEpub(got.blob);
     const thumb = b.cover ? await b.zip.file(b.cover).async('base64') : '';
     const rec = { id: book.id, fileId: got.fileId, name: got.name, title: b.title || book.title, blob: got.blob, thumb,
-                  last: old && old.fileId === got.fileId ? old.last || 0 : 0, total: b.pages.length,
+                  last: old && old.fileId === got.fileId ? old.last || 0 : 0, total: b.end + 1, ord: 2, got: Date.now(),
                   maxPage: old && old.fileId === got.fileId ? old.maxPage || 0 : 0, added: old ? old.added : Date.now(), readAt: Date.now() };
-    await DB.put(rec).catch(() => {});   // 端末の空きが足りなくても、今回は読めるようにする
+    await DB.put(rec).catch(() => {});   // no space on the device: the book can still be read now
     await trimShelf(rec.id);
+    OUev('book_ready', { book: book.id, val: (Date.now() - t0) / 1000, det: mb(got.blob.size) });   // value: seconds waited
     return rec;
   } finally { busy(false); }
 }
-LR.authLost = function () {   // 通行証の期限が切れたとき：ログインの画面へ
+LR.authLost = function () {   // the pass has expired: back to the login
   LR.clearToken(); closeAll();
   toast('ກະລຸນາເຂົ້າສູ່ລະບົບອີກຄັ້ງ / Please log in again');
   if (typeof lrAuthLost === 'function') lrAuthLost();
@@ -952,10 +984,12 @@ LR.authLost = function () {   // 通行証の期限が切れたとき：ログ�
 const errMsg = e => /auth/.test(String(e && e.message)) ? '' :
   'ເປີດປຶ້ມບໍ່ໄດ້ຕອນນີ້. ກວດເບິ່ງອິນເຕີເນັດ ແລ້ວກົດອີກຄັ້ງ. / Could not open the book. Check the internet and try again.';
 
-// ── EPUB を読む ──
+// ── read the EPUB file ──
 const t2s = v => { if (!v) return 0; return String(v).replace('s', '').split(':').map(Number).reduce((s, x) => s * 60 + x, 0); };
 const dir = p => p.includes('/') ? p.slice(0, p.lastIndexOf('/') + 1) : '';
 const join = (b, r) => { const st = []; (b + r).split('/').forEach(x => x === '..' ? st.pop() : x !== '.' && st.push(x)); return st.join('/'); };
+// 2026-12-30: the EPUB starts with "About this book" (text only). Here the cover comes first and that page goes to the end.
+//   A cover page without a picture gets the cover image of the EPUB. end = the last page of the story
 async function parseEpub(blob) {
   const zip = await JSZip.loadAsync(blob);
   const need = p => { const f = zip.file(p); if (!f) throw new Error('missing:' + p); return f; };
@@ -987,10 +1021,15 @@ async function parseEpub(blob) {
                     b: t2s(a.getAttribute('clipBegin')), e: t2s(a.getAttribute('clipEnd')) });
       });
     }
-    pages.push({ html: new XMLSerializer().serializeToString(doc.body).replace(/^<body[^>]*>|<\/body>$/g, ''), pars });
+    pages.push({ info: /(^|\/)bookinfo\.xhtml$/i.test(href), html: new XMLSerializer().serializeToString(doc.body).replace(/^<body[^>]*>|<\/body>$/g, ''), pars });
   }
   if (!pages.length) throw new Error('no-pages');
-  return { zip, title, pages, fonts: findFonts(fontCss), cover: cov ? join(od, cov.getAttribute('href')) : '' };
+  const cover = cov ? join(od, cov.getAttribute('href')) : '';
+  let end = pages.length - 1;
+  if (pages.length > 1 && pages[0].info) { pages.push(pages.shift()); end--; }
+  if (cover && zip.file(cover) && !pages[0].info && !/<img[\s>]/i.test(pages[0].html))
+    pages[0].html = '<figure><img data-src="' + escH(cover) + '" alt=""/></figure>' + pages[0].html;
+  return { zip, title, pages, end, fonts: findFonts(fontCss), cover };
 }
 // @font-face in the book → [{ src: path in the EPUB or data: URL, weight, style }]
 function findFonts(list) {
@@ -1022,43 +1061,48 @@ async function loadBookFonts(b) {
   if (bookFonts.length) V.style.setProperty('--bookfont', '"lr-bookfont",');
 }
 
-// ── 読書ログ（会員番号・属性は GAS が通行証からつける。画面からは送らない） ──
+// ── reading log (the member key is added by GAS from the pass; the page never sends it) ──
 let sess = null;
 function logPush(ev) {
   const q = safe(() => JSON.parse(localStorage.getItem(LOGQ) || '[]'), []);
-  q.push(Object.assign({ t: new Date().toISOString(), dev: device() }, ev)); while (q.length > 200) q.shift();
+  q.push(Object.assign({ t: new Date().toISOString(), dev: device() }, safe(() => ({ vid: OU.ids().vid, net: OU.net() }), {}), ev)); while (q.length > 200) q.shift();
   safe(() => localStorage.setItem(LOGQ, JSON.stringify(q)));
 }
 function logFlush(beacon) {
-  const q = safe(() => JSON.parse(localStorage.getItem(LOGQ) || '[]'), []);
-  const token = LR.token();
-  if (!q.length || !token || !navigator.onLine) return;
-  const body = new URLSearchParams({ action: 'read', token: token, events: JSON.stringify(q) });
-  const done = () => safe(() => localStorage.setItem(LOGQ, '[]'));
+  const all = safe(() => JSON.parse(localStorage.getItem(LOGQ) || '[]'), []);
+  const token = LR.token(), q = token ? all : all.filter(e => e.mode === 'trial');   // without a pass only trial books can be sent
+  if (!q.length || !navigator.onLine) return;
+  const body = new URLSearchParams(Object.assign({ action: 'read', events: JSON.stringify(q) }, token ? { token: token } : { trial: 1 },
+                                                 safe(() => ({ dev: OU.ids().dev }), {})));
+  const keep = token ? [] : all.filter(e => e.mode !== 'trial'), done = () => safe(() => localStorage.setItem(LOGQ, JSON.stringify(keep)));
   if (beacon && navigator.sendBeacon) { if (navigator.sendBeacon(LIB.API, body)) done(); return; }
   fetch(LIB.API, { method: 'POST', body, mode: 'no-cors', keepalive: true }).then(done).catch(() => {});
 }
 LR.log = logPush; LR.flush = logFlush;
 function sessEnd() {
   if (!sess) return;
-  logPush({ book: sess.bookId, ev: sess.finished ? 'finish' : 'close', pages: sess.pages.size, total: bk ? bk.pages.length : 0,
-            sec: Math.round(sess.listened), spd: pref.spd, theme: pref.theme, mode: 'reader' });
+  logPush({ book: sess.bookId, ev: sess.finished ? 'finish' : 'close', pages: sess.pages.size, total: bk ? bk.end + 1 : 0,
+            sec: Math.round(sess.listened), spd: pref.spd, theme: pref.theme, mode: sess.trial ? 'trial' : 'reader',
+            last: sess.last + 1, open: Object.values(sess.dw).reduce((a, b) => a + b, 0), spp: Object.keys(sess.dw).map(k => (+k + 1) + ':' + sess.dw[k]).join(','),
+            taps: sess.taps, stops: sess.stops, fs: pref.fs, lh: pref.lh, hl: pref.hl, img: pref.noimg === '1' ? 'off' : 'on' });
   sess = null; logFlush(true);
 }
+// seconds on each page, while it is visible (at most 10 minutes per page: a device left open is not reading)
+setInterval(() => { if (sess && bk && pi <= bk.end && document.visibilityState === 'visible' && (sess.dw[pi] || 0) < 600) sess.dw[pi] = (sess.dw[pi] || 0) + 1; }, 1000);
 window.addEventListener('online', () => logFlush(false));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { saveSpot(); logFlush(true); } });
-// 読んでいる途中でページを閉じた・開き直したときも「閉じた」を残す（読んだページ・聞いた秒が記録されるように）
+// the page was closed or reloaded while reading: record "close" (pages read and seconds listened)
 window.addEventListener('pagehide', () => { if (sess) { saveSpot(); sessEnd(); } });
 
-// ── 読む ──
+// ── reading ──
 let bk = null, rec = null, pi = 0, qi = -1, playing = false, urls = {}, ready = {}, wake = null, lastT = 0, loading = false, seq = 0;
-// Safari は「種類（MIME）の ない」blob の音を 再生できないので、拡張子から 種類を つける
+// Safari cannot play a blob without a type, so the type is set from the file extension
 const MIME = { mp3: 'audio/mpeg', m4a: 'audio/mp4', mp4: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg',
   opus: 'audio/ogg', webm: 'audio/webm', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml' };
 function url(p) { if (!urls[p]) urls[p] = bk.zip.file(p).async('arraybuffer').then(x => {
   const t = MIME[(String(p).split('.').pop() || '').toLowerCase()];
   return (ready[p] = URL.createObjectURL(t ? new Blob([x], { type: t }) : new Blob([x]))); }); return urls[p]; }
-// iPhone：マナーモード（よこの スイッチ）でも 音が でるように
+// iPhone: play the sound in silent mode too
 safe(() => { if (navigator.audioSession) navigator.audioSession.type = 'playback'; });
 function showPage(i, autoplay) {
   const keep = playing && autoplay; pause();
@@ -1068,31 +1112,41 @@ function showPage(i, autoplay) {
   host.querySelectorAll('img[data-src]').forEach(im => { const s = im.dataset.src; im.removeAttribute('data-src');
     url(s).then(u => { if (im.isConnected) im.src = u; }).catch(() => {}); });
   pg.pars.forEach((p, k) => { const el = host.querySelector('[id="' + CSS.escape(p.frag) + '"]');
-    if (el) { el.dataset.par = k; el.onclick = () => playFrom(k); } });
+    if (el) { el.dataset.par = k; el.onclick = () => { if (sess) sess.taps++; playFrom(k); }; } });
   host.scrollTop = 0;
-  $('lr-pg').textContent = (pi + 1) + ' / ' + bk.pages.length;
-  $('lr-bookbar').style.width = ((pi + 1) / bk.pages.length * 100) + '%';
-  $('lr-prev').disabled = pi === 0; $('lr-next').disabled = pi === bk.pages.length - 1;
-  if (sess) sess.pages.add(pi);
-  pg.pars.forEach(p => url(p.src).catch(() => {}));   // 音を さきに よみこむ（▶ を おした しゅんかんに 再生できるように）
+  addCoverPlay(host);
+  $('lr-pg').textContent = pi > bk.end ? 'ກ່ຽວກັບປຶ້ມນີ້ / About this book' : (pi + 1) + ' / ' + (bk.end + 1);
+  $('lr-bookbar').style.width = (Math.min(pi, bk.end) + 1) / (bk.end + 1) * 100 + '%';
+  $('lr-prev').disabled = $('lr-sidep').disabled = pi === 0; $('lr-next').disabled = $('lr-siden').disabled = pi === bk.pages.length - 1;
+  if (sess && pi <= bk.end) { sess.pages.add(pi); sess.last = pi; }
+  pg.pars.forEach(p => url(p.src).catch(() => {}));   // load the sound early, so that it starts at the moment ▶ is tapped
   saveSpot();
   const nx = bk.pages[pi + 1];
   if (nx) (nx.html.match(/data-src="([^"]+)"/g) || []).forEach(m => url(m.slice(10, -1)).catch(() => {}));
-  if (keep && pg.pars.length) playFrom(0);
+  if (keep && pg.pars.length && pi <= bk.end) playFrom(0);
+}
+// a big "Read" on the cover picture, or under the title when there is no picture (gone once the reading starts)
+function addCoverPlay(host) {
+  const at = pi === 0 && bk.pages[0].pars.length > 0, im = at && pref.noimg !== '1' && host.querySelector('figure img');
+  V.classList.toggle('atcover', at && !playing);
+  if (!at) return;
+  const f = im ? im.closest('figure') : host.appendChild(document.createElement('div')), b = document.createElement('button');
+  f.classList.add(im ? 'lr-cov' : 'lr-covplain'); b.type = 'button'; b.className = 'lr-covplay'; b.setAttribute('aria-label', 'ອ່ານ / Read');
+  b.innerHTML = '<span class="ic">▶</span>ອ່ານ'; b.onclick = () => playFrom(0); f.appendChild(b);
 }
 function mark(k) {
   V.querySelectorAll('.mo-active').forEach(e => e.classList.remove('mo-active'));
   const el = V.querySelector('[data-par="' + k + '"]');
   if (el) { el.classList.add('mo-active'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 }
-// Safari（Mac・iPhone）は、ボタンを おした あと すぐに play() しないと 再生を ことわる。
-// そのため、音が よみこみずみなら 待たずに その場で play() し、位置あわせは あとから する。
+// Safari (Mac, iPhone) refuses to play unless play() is called right after the tap.
+// So when the sound is loaded, play() is called at once and the position is set afterwards.
 async function playFrom(k) {
   const pars = bk.pages[pi].pars; if (!pars[k]) return;
   const my = ++seq; qi = k; setPlaying(true); mark(k);
   const p = pars[k];
   if (au.dataset.src !== p.src) {
-    loading = true;   // 音の いれかえ中は、前の音の「おわり」で 次へ すすまない
+    loading = true;   // while the sound is being changed, the end of the old one does not move on
     let u = ready[p.src];
     if (!u) { try { u = await url(p.src); } catch (e) { u = null; } if (my !== seq) return;
       if (!u) { loading = false; setPlaying(false); toast('ໂຫຼດສຽງບໍ່ໄດ້. ກົດອີກຄັ້ງ. / Could not load the sound.', () => playFrom(k)); return; } }
@@ -1104,7 +1158,7 @@ async function playFrom(k) {
   catch (e) { if (my !== seq) return; loading = false; setPlaying(false);
     toast(e && e.name === 'NotAllowedError' ? 'ກົດ ▶ ອີກຄັ້ງ / Tap ▶ again' : 'ຫຼິ້ນສຽງບໍ່ໄດ້. ກົດອີກຄັ້ງ. / Could not play the sound.', () => playFrom(k)); }
 }
-// iPhone・iPad：はじめて よむときに 1回だけ、音の たしかめかたを 出す
+// iPhone, iPad: a hint about the sound, only the first time
 function soundHint() {
   if (device() !== 'ios' || safe(() => localStorage.getItem('lo_lr_sndhint'))) return;
   safe(() => localStorage.setItem('lo_lr_sndhint', '1'));
@@ -1112,7 +1166,7 @@ function soundHint() {
 }
 function pause() { seq++; loading = false; au.pause(); setPlaying(false); }
 function setPlaying(on) {
-  playing = on; $('lr-playic').textContent = on ? '❚❚' : '▶'; $('lr-playtx').textContent = on ? 'ຢຸດ' : 'ອ່ານ';
+  playing = on; if (on) V.classList.remove('atcover'); $('lr-playic').textContent = on ? '❚❚' : '▶'; $('lr-playtx').textContent = on ? 'ຢຸດ' : 'ອ່ານ';
   $('lr-play').setAttribute('aria-label', on ? 'ຢຸດ / Stop' : 'ອ່ານ / Read');
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = on ? 'playing' : 'paused';
   if (on && 'wakeLock' in navigator && !wake) navigator.wakeLock.request('screen').then(w => { wake = w; w.onrelease = () => wake = null; }).catch(() => {});
@@ -1124,9 +1178,11 @@ function tick() {
   const pars = bk.pages[pi].pars, p = pars[qi]; if (!p || au.dataset.src !== p.src) return;
   if (now >= p.e - 0.03 || au.ended) {
     if (qi + 1 < pars.length) playFrom(qi + 1);
-    else if (pi + 1 < bk.pages.length) showPage(pi + 1, true);
+    else if (pi < bk.end) showPage(pi + 1, true);
+    else if (pi > bk.end) { pause(); mark(-1); }                        // "About this book"
     else { pause(); mark(-1); if (sess) sess.finished = true;
-      toast('🎉 ອ່ານຈົບແລ້ວ! ເກັ່ງຫຼາຍ / The end!'); }
+      if (rec && rec.trial) toast('🎉 ອ່ານຈົບແລ້ວ! ເກັ່ງຫຼາຍ / The end!', () => { location.href = 'register.html?from=trial'; }, '✏️ ລົງທະບຽນ / Register');
+      else toast('🎉 ອ່ານຈົບແລ້ວ! ເກັ່ງຫຼາຍ / The end!'); }
   }
 }
 setInterval(tick, 40); au.addEventListener('timeupdate', tick);
@@ -1138,8 +1194,9 @@ function step(d) {
   if (k >= n) return showPage(pi + 1, playing);
   if (playing) playFrom(k); else { qi = k; mark(k); }
 }
-$('lr-play').onclick = () => playing ? pause() : playFrom(qi < 0 ? 0 : qi);
+$('lr-play').onclick = () => playing ? (sess && sess.stops++, pause()) : playFrom(qi < 0 ? 0 : qi);
 $('lr-sprev').onclick = () => step(-1); $('lr-snext').onclick = () => step(1);
+$('lr-sidep').onclick = () => $('lr-prev').click(); $('lr-siden').onclick = () => $('lr-next').click();
 $('lr-prev').onclick = () => showPage(pi - 1, playing); $('lr-next').onclick = () => showPage(pi + 1, playing);
 let sx = null, sy = null;
 $('lr-page').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
@@ -1158,28 +1215,28 @@ if ('mediaSession' in navigator) safe(() => { const ms = navigator.mediaSession;
 
 let spotT;
 function saveSpot() { if (!rec || !bk) return; clearTimeout(spotT);
-  const r = rec, at = pi, total = bk.pages.length;
-  spotT = setTimeout(() => { r.last = at; r.maxPage = Math.max(r.maxPage || 0, at); r.total = total; r.readAt = Date.now(); DB.put(r).catch(() => {}); }, 300); }
+  const r = rec, at = Math.min(pi, bk.end), total = bk.end + 1;
+  spotT = setTimeout(() => { r.last = at; r.maxPage = Math.max(r.maxPage || 0, at); r.total = total; r.readAt = Date.now(); { const c = Object.assign({}, r); delete c.trial; DB.put(c).catch(() => {}); } }, 300); }
 
-// ── 画面の切りかえ ──
-// 「もどる」で1つずつ戻れるよう、開くたびに履歴を1つ足す（本だなから開いた本は、閉じると本だなへ戻る）
+// ── screens ──
+// one history entry per screen, so "Back" goes back one step (a book opened from the shelf goes back to the shelf)
 let fromShelf = false;
 function openOverlay() { if (!V.classList.contains('open')) { V.classList.add('open'); V.setAttribute('aria-hidden', 'false');
   document.documentElement.style.overflow = 'hidden'; history.pushState({ lr: 1 }, ''); } }
 function closeAll() { if (bk) closeBook(); V.classList.remove('open', 'reading'); V.setAttribute('aria-hidden', 'true');
   document.documentElement.style.overflow = ''; }
-async function openRec(r) {
-  if (!LR.token()) { LR.authLost(); return; }   // 通行証（90日）が切れていたら、もう一度ログインしてもらう
+async function openRec(r, trial) {
+  if (!trial && !LR.token()) { LR.authLost(); return; }   // the pass (90 days) has expired: log in again
   busy(true, '📖 ກຳລັງເປີດປຶ້ມ… / Opening…');
   try {
     await needZip();
     Object.values(urls).forEach(pr => pr.then(URL.revokeObjectURL).catch(() => {})); urls = {}; ready = {}; au.removeAttribute('src'); delete au.dataset.src;
-    if (sess) sessEnd();   // 前の本の記録を先に閉じる
-    bk = await parseEpub(r.blob); rec = r;
+    if (sess) sessEnd();   // finish the record of the book before
+    ordFix(r); bk = await parseEpub(r.blob); rec = r; r.trial = !!trial;
     await loadBookFonts(bk);
-    sess = { bookId: r.id, pages: new Set(), listened: 0, finished: false };
+    sess = { bookId: r.id, pages: new Set(), listened: 0, finished: false, trial: !!trial, last: 0, dw: {}, taps: 0, stops: 0 };
     LR.lastBook = { id: r.id, title: r.title };
-    logPush({ book: r.id, ev: 'open', mode: 'reader' }); logFlush(false);
+    logPush({ book: r.id, ev: 'open', mode: trial ? 'trial' : 'reader' }); logFlush(false);
     $('lr-hd').textContent = bk.title || r.title;
     if ('mediaSession' in navigator) safe(() => navigator.mediaSession.metadata = new MediaMetadata({ title: bk.title, artist: 'Lao DAISY Library' }));
     fromShelf = V.classList.contains('open');
@@ -1189,10 +1246,12 @@ async function openRec(r) {
     showPage(r.last || 0, false);
     if (r.last) toast('📖 ອ່ານຕໍ່ຈາກໜ້າ ' + (r.last + 1) + ' / From page ' + (r.last + 1));
   } catch (e) {
+    OUev('book_error', { book: r.id, det: 'open: ' + String(e && e.message) });
     toast('ເປີດປຶ້ມນີ້ບໍ່ໄດ້. ກົດອີກຄັ້ງ. / Could not open this book.');
   } finally { busy(false); }
 }
-function closeBook() { pause(); saveSpot(); sessEnd(); bk = null; rec = null; V.classList.remove('reading');
+function closeBook() { const tr = rec && rec.trial; pause(); saveSpot(); sessEnd(); bk = null; rec = null; V.classList.remove('reading', 'atcover');
+  if (tr && typeof lrTryEnd === 'function') lrTryEnd();
   $('lr-hd').innerHTML = '📚 ຖ້ານປຶ້ມຂອງຂ້ອຍ <span class="lr-en">My bookshelf</span>'; renderShelf(); }
 window.addEventListener('popstate', () => {
   if ($('lr-set').classList.contains('open')) { $('lr-set').classList.remove('open'); }
@@ -1201,15 +1260,26 @@ window.addEventListener('popstate', () => {
 });
 $('lr-close').onclick = () => history.back();
 
-// ── 図書館から呼ぶもの ──
+// ── called by the library page ──
 LR.openBook = async function (book) {
   try { const r = await getBookRec(book); await openRec(r); }
-  catch (e) { const m = errMsg(e); if (m) toast(m, () => LR.openBook(book)); }
+  catch (e) { const m = errMsg(e); OUev('book_error', { book: book.id, det: String(e && e.message) }); if (m) toast(m, () => LR.openBook(book)); }
 };
-LR.openShelf = function () { openOverlay(); renderShelf(); };
+// 2026-12-30: a trial book, without registration (Config trial_books). A member reads it as usual
+LR.openTrial = async function (book) {
+  if (LR.token()) return LR.openBook(book);
+  book.trial = true;
+  try { const r = await getBookRec(book); await openRec(r, true); }
+  catch (e) {
+    OUev('book_error', { book: book.id, det: 'trial: ' + String(e && e.message) });
+    if (/auth|not_found|no_file/.test(String(e && e.message))) { if (typeof lrTryEnd === 'function') lrTryEnd(); return; }   // no longer a trial book
+    toast(errMsg(e), () => LR.openTrial(book));
+  }
+};
+LR.openShelf = function () { OUev('shelf_open'); openOverlay(); renderShelf(); };
 LR.download = async function (book) {
   try {
-    // 本だなにある本はそれを使う。ない本は受け取るだけで、本だなには入れない（端末に二重にたまらないように）
+    // use the copy on the shelf if there is one; otherwise only download (not kept twice on the device)
     const old = await DB.get(book.id).catch(() => null);
     let r = old && old.blob && (!book.fileId || old.fileId === book.fileId) ? old : null;
     if (!r) { busy(true, BUSY_DL); try { const got = await fetchBook(book); r = { blob: got.blob, name: got.name }; } finally { busy(false); } }
@@ -1223,7 +1293,7 @@ LR.download = async function (book) {
 };
 
 async function renderShelf() {
-  const all = (await DB.all().catch(() => [])).sort((a, b) => (b.readAt || 0) - (a.readAt || 0)), L = $('lr-list');
+  const all = (await DB.all().catch(() => [])).map(ordFix).sort((a, b) => (b.readAt || 0) - (a.readAt || 0)), L = $('lr-list');
   if (!all.length) { L.innerHTML = '<p class="lr-note" style="font-size:16px">ຍັງບໍ່ມີປຶ້ມ. ກົດ “▶ ອ່ານ” ຢູ່ໃນຫ້ອງສະໝຸດເດີ້.<br><span class="lr-en">No books yet. Tap “▶ Read” in the library.</span></p>'; return; }
   L.innerHTML = '';
   const total = all.reduce((s, r) => s + recSize(r), 0);
@@ -1247,7 +1317,7 @@ async function renderShelf() {
   });
 }
 
-// ── あなたについて（はじめに一度だけ。「あとで」なら7日後にもう一度） ──
+// ── About you (once; with "Later" again after 7 days) ──
 function askAttr(choices) {
   const later = Number(safe(() => localStorage.getItem(ATTR_LATER), 0)) || 0;
   if (Date.now() - later < 7 * 86400000) return;
@@ -1270,7 +1340,7 @@ $('lr-attr-ok').onclick = () => {
   $('lr-attr').classList.remove('open'); toast('ຂອບໃຈ! / Thank you!');
 };
 
-// ── みやすく ──
+// ── settings ──
 const DEF = { spd: '1', fs: '22', lh: '1.9', theme: 'std', hl: 'y', noimg: '0' };
 let pref = Object.assign({}, DEF, safe(() => JSON.parse(localStorage.getItem(PREF_KEY) || '{}'), {}));
 function applyPref() {
@@ -1281,7 +1351,7 @@ function applyPref() {
   document.querySelectorAll('#lr-set .lr-tiles[data-k] .lr-tile').forEach(b => b.setAttribute('aria-pressed', String(String(pref[b.parentNode.dataset.k]) === b.dataset.v)));
   safe(() => localStorage.setItem(PREF_KEY, JSON.stringify(pref)));
 }
-document.querySelectorAll('#lr-set .lr-tiles[data-k] .lr-tile').forEach(b => b.onclick = () => { pref[b.parentNode.dataset.k] = b.dataset.v; applyPref(); });
+document.querySelectorAll('#lr-set .lr-tiles[data-k] .lr-tile').forEach(b => b.onclick = () => { pref[b.parentNode.dataset.k] = b.dataset.v; applyPref(); OUev('setting', { det: b.parentNode.dataset.k + '=' + b.dataset.v }); });
 $('lr-setbtn').onclick = () => $('lr-set').classList.add('open');
 $('lr-setok').onclick = () => $('lr-set').classList.remove('open');
 $('lr-set').onclick = e => { if (e.target === $('lr-set')) $('lr-set').classList.remove('open'); };
@@ -1296,7 +1366,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (Array.isArray(ask) && ask.length && LR.token() && !window.LR_NO_ATTR) setTimeout(() => askAttr(ask), 900);
 });
 
-// ── おしらせ（NEWS シート）。読めないときは、端末の控え → 最初のおしらせ の順に出す ──
+// ── notices (NEWS sheet). No connection: the saved copy, then the first notice ──
 const NEWS_KEY = 'lo_lr_news_v1', NEWS_HIDE = 'lo_lr_news_hide';
 const NEWS_DEFAULT = [{ date: window.LR_NEWS_DATE || '', lo: 'ຕອນນີ້ ເຈົ້າສາມາດອ່ານປຶ້ມໃນຫ້ອງສະໝຸດໄດ້ເລີຍ', en: 'You can now read books right in the library',
   body_lo: 'ກົດ "▶ ອ່ານ" ແລ້ວອ່ານໄດ້ທັນທີ ບໍ່ຕ້ອງໃຊ້ແອັບ. ປ່ຽນຄວາມໄວ ແລະ ສີໄດ້. ຍັງດາວໂຫຼດໄດ້ຄືເກົ່າ.',
@@ -1311,7 +1381,7 @@ function renderNews(items) {
       (isNew ? '<span class="lr-news-new">NEW</span>' : '') + '</div>' +
       (n.lo ? '<div class="lr-news-t">' + esc2(n.lo) + '</div>' : '') + (n.en ? '<div class="lr-news-te">' + esc2(n.en) + '</div>' : '') +
       (n.body_lo ? '<div class="lr-news-b">' + esc2(n.body_lo) + '</div>' : '') + (n.body_en ? '<div class="lr-news-be">' + esc2(n.body_en) + '</div>' : '') + '</li>'; }).join('');
-  // 本の一覧の上：大事なおしらせの最新1件（✕で閉じたものは、その端末では出さない）
+  // above the catalog: the newest important notice (once closed with ✕, not shown again on this device)
   const C = $('lr-news-cat'); if (!C) return;
   const top = items.find(n => n.important);
   const sig = top ? top.date + '|' + top.lo : '';
@@ -1340,18 +1410,18 @@ if (LR.forceReader) { const b = document.createElement('div'); b.className = 'lr
 <script>
 // ================================================================
 // LIB — shared by lao_library_landing.html and library_lo.html (2026-11)
-//   ・API calls with retry and timeout
-//   ・Book list / config kept in localStorage → shown at once, refreshed in background
-//   ・Session (sessionStorage) shared between the two pages (same origin)
+//   - API calls with retry and timeout
+//   - Book list / config kept in localStorage → shown at once, refreshed in background
+//   - Session (sessionStorage) shared between the two pages (same origin)
 // ================================================================
 var LIB = (function () {
   var API = 'https://script.google.com/macros/s/AKfycbxBFg8t1XfQo-Oh80-yQMD2jaPpUqfLEVIWRpcZz8SvDdZuNC3FYboGSHpkRxmt_uWlaA/exec';
   var CATALOG_URL = 'https://efajapan.github.io/lao-daisy-library/library_lo.html';
-  var KEY_EMAIL = 'lib_user_email';       // 既存と同じキー（前回のメールを引き継ぐ）
-  var KEY_SESSION = 'lib_user';           // 既存と同じキー（sessionStorage）
+  var KEY_EMAIL = 'lib_user_email';       // same key as before (keeps the last email address)
+  var KEY_SESSION = 'lib_user';           // same key as before (sessionStorage)
   var KEY_BOOKS = 'lo_books_cache_v2';   // v1.3: v1 is removed below
   var KEY_CONFIG = 'lo_config_cache_v1';
-  var BOOKS_MAX_AGE = 7 * 24 * 3600 * 1000;    // 1週間より古い控えは使わない
+  var BOOKS_MAX_AGE = 7 * 24 * 3600 * 1000;    // a saved list older than one week is not used
   var CONFIG_MAX_AGE = 30 * 24 * 3600 * 1000;
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -1359,7 +1429,7 @@ var LIB = (function () {
   function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  // 通信の一時的な失敗に備え、最大3回まで問い合わせ直す（1回25秒で打ち切り）
+  // asks up to 3 times when the connection fails (25 seconds each)
   function fetchJsonWithRetry(url, tries) {
     tries = tries || 3;
     var attempt = function (i) {
@@ -1410,7 +1480,7 @@ var LIB = (function () {
     if (configPromise) return configPromise;
     configPromise = fetchJsonWithRetry(API + '?action=config', 2).then(function (cfg) {
       if (cfg && typeof cfg === 'object') {
-        // 表示に使う項目だけを控える（メールアドレス等は保存しない）
+        // keep only what is shown on the page (no email addresses)
         var keep = {};
         Object.keys(cfg).forEach(function (k) {
           if (/^org_\d+_(name|logo_url|link|order|category)$/.test(k) || k === 'new_arrival_days') keep[k] = cfg[k];
@@ -1473,7 +1543,7 @@ var LIB = (function () {
         list.map(function (o) {
           var src = driveThumb(o.logo, 120);
           var plain = o.name.replace(/<[^>]+>/g, ' ');
-          // 名前の <br> は表示用にそのまま使う（設定シート・既定値とも管理者が入力した値）
+          // <br> in a name is kept (the names are typed by the operators in the Config sheet)
           var shown = o.name.replace(/<(?!br\s*\/?>)[^>]*>/gi, '');
           return '<a class="org-chip" href="' + esc(o.link) + '" target="_blank" rel="noopener">' +
             (src ? '<img src="' + esc(src) + '" alt="' + esc(plain) + '" loading="lazy">' : '') +
@@ -1510,10 +1580,10 @@ var FALLBACK_ORGS = [
 ];
 
 // ================================================================
-// LABELS — Booksシートの値は書き換えず、表示だけをやさしいラオス語にする
+// LABELS — the values in the Books sheet stay as they are; only the display is in easy Lao
 // ================================================================
 var AGE_ORDER = ['0-3', '3-6', '6-8', '8-10', '10-12'];
-var LEVELS = [  // key は Booksシートの値（小文字で比較）
+var LEVELS = [  // key = the value in the Books sheet (compared in lower case)
   { key: 'beginner',     lo: 'ເລີ່ມອ່ານ',     en: 'Beginner',     ico: '🌱' },
   { key: 'elementary',   lo: 'ອ່ານຄ່ອງຂຶ້ນ',   en: 'Elementary',   ico: '🌿' },
   { key: 'intermediate', lo: 'ອ່ານເອງໄດ້',    en: 'Intermediate', ico: '🌳' },
@@ -1539,18 +1609,19 @@ function ageLabel(a) { return a + ' ປີ'; }
 // STATE
 // ================================================================
 var currentUser = null;
+function ouEv(n, o) { try { if (window.OU) OU.ev(n, o); } catch (e) {} }   // usage record (library_usage.js)
 var allBooks = [];
 var filters = { age: '', lv: '', cat: '' };
 var arrivalDays = SITE_CONFIG.new_arrival_days;
 
 // ================================================================
-// NEW ARRIVALS — Date_Added（DD-MM-YYYY 等）から判定。サーバーの is_new が true でも新刊扱い
+// NEW ARRIVALS — from Date_Added (DD-MM-YYYY etc.), or when is_new from the server is true
 // ================================================================
 function parseAdded(v) {
   if (!v) return null;
   var s = String(v).trim(), m;
   if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return new Date(+m[1], +m[2] - 1, +m[3]);
-  if ((m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/))) return new Date(+m[3], +m[2] - 1, +m[1]);  // 日-月-年（シートの表記）
+  if ((m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/))) return new Date(+m[3], +m[2] - 1, +m[1]);  // day-month-year (as in the sheet)
   var d = new Date(s);
   return isNaN(d.getTime()) ? null : d;
 }
@@ -1589,20 +1660,23 @@ function doLogin() {
   errEl.style.display = 'none';
   if (!email) return;
   setLoginBusy(true);
-  LIB.fetchBooks().catch(function () {});   // 一覧も同時に問い合わせる
+  LIB.fetchBooks().catch(function () {});   // ask for the book list at the same time
   LIB.auth(email).then(function (data) {
     if (data && data.ok) {
       if (window.LR) LR.onAuth(data);   // v1.3: keep the pass
+      ouEv('login_ok');
       currentUser = { email: email, name: data.name || '' };
       LIB.saveSession(currentUser);
       LIB.lsSet(LIB.KEY_EMAIL, email);
       showCatalog();
     } else {
+      ouEv('login_refused', { det: 'not registered' });
       showLoginForm();
       errEl.textContent = 'ອີເມລນີ້ ຍັງບໍ່ໄດ້ລົງທະບຽນ.\nThis email is not registered.';
       errEl.style.display = 'block';
     }
   }).catch(function () {
+    ouEv('login_error', { det: 'connection' });
     showLoginForm();
     errEl.textContent = 'ເຊື່ອມຕໍ່ບໍ່ໄດ້. ກະລຸນາລອງໃໝ່ອີກເທື່ອໜຶ່ງ.\nConnection failed. Please try again.';
     errEl.style.display = 'block';
@@ -1623,6 +1697,7 @@ function showCatalog() {
   badge.textContent = '👤 ' + (currentUser.name || currentUser.email);
   badge.style.display = 'inline-block';
   lrUpdateView();
+  ouEv('catalog_view');
   if (!allBooks.length) loadBooks();
 }
 function showAbout() {
@@ -1634,7 +1709,7 @@ function showAbout() {
 }
 
 // ================================================================
-// BOOKS — 前回の一覧（控え）をすぐ表示し、裏で最新に更新する
+// BOOKS — the saved list is shown at once and updated in the background
 // ================================================================
 var lastJson = '';
 function setBooks(list) {
@@ -1669,19 +1744,19 @@ function chip(group, value, html, count) {
 }
 function countBy(field) { var c = {}; allBooks.forEach(function (b) { var k = b[field]; if (k) c[k] = (c[k] || 0) + 1; }); return c; }
 function buildChips() {
-  // 対象年齢：データにある値だけ（決まった順、ほかの値は後ろに）
+  // age: only the values in the data (fixed order, other values at the end)
   var ac = countBy('_age');
   var ages = AGE_ORDER.filter(function (a) { return ac[a]; })
     .concat(Object.keys(ac).filter(function (a) { return AGE_ORDER.indexOf(a) < 0; }).sort());
   document.getElementById('chips-age').innerHTML = chip('age', '', 'ທັງໝົດ', allBooks.length) +
     ages.map(function (a) { return chip('age', a, LIB.esc(ageLabel(a)), ac[a]); }).join('');
-  // 読書レベル
+  // reading level
   var lc = countBy('_lv');
   var lvKeys = LEVELS.map(function (l) { return l.key; }).filter(function (k) { return lc[k]; })
     .concat(Object.keys(lc).filter(function (k) { return !levelInfo(k); }).sort());
   document.getElementById('chips-lv').innerHTML = chip('lv', '', 'ທັງໝົດ', allBooks.length) +
     lvKeys.map(function (k) { var l = levelInfo(k); return chip('lv', k, l ? l.ico + ' ' + l.lo : LIB.esc(k), lc[k]); }).join('');
-  // ジャンル（8区分。シートに無い値は後ろに追加）
+  // category (8 kinds; other values at the end)
   var cc = countBy('_cat');
   var catKeys = CATEGORIES.map(function (c) { return c.key; }).filter(function (k) { return cc[k]; })
     .concat(Object.keys(cc).filter(function (k) { return !catInfo(k); }).sort());
@@ -1691,17 +1766,22 @@ function buildChips() {
       var raw = (allBooks.filter(function (b) { return b._cat === k; })[0] || {}).Category || k;
       return chip('cat', k, c ? c.ico + ' ' + c.lo : '🏷️ ' + LIB.esc(raw), cc[k]);
     }).join('');
-  ['age', 'lv', 'cat'].forEach(function (g) {   // 選んでいた値がデータから消えた場合は解除
+  ['age', 'lv', 'cat'].forEach(function (g) {   // the chosen value is no longer in the data: clear it
     if (filters[g] && !document.querySelector('#chips-' + g + ' .chip[aria-pressed="true"]')) filters[g] = '';
   });
 }
-function setFilter(group, value) { filters[group] = (filters[group] === value) ? '' : value; buildChips(); renderBooks(); }
+function setFilter(group, value) { filters[group] = (filters[group] === value) ? '' : value; buildChips(); renderBooks(); if (filters[group]) ouEv('filter', { det: group + '=' + value, val: shownCount }); }
 function resetFilters() {
   filters = { age: '', lv: '', cat: '' };
   document.getElementById('search-input').value = '';
   buildChips(); renderBooks();
 }
-function filterBooks() { renderBooks(); }
+var shownCount = 0, searchT = 0;
+function filterBooks() {
+  renderBooks();
+  clearTimeout(searchT);                          // record the word once, when the typing has stopped
+  searchT = setTimeout(function () { var w = document.getElementById('search-input').value.trim(); if (w.length > 1) ouEv('search', { det: w.slice(0, 60), val: shownCount }); }, 1500);
+}
 
 function renderBooks() {
   var q = norm(document.getElementById('search-input').value);
@@ -1710,12 +1790,14 @@ function renderBooks() {
     return hit && (!filters.age || b._age === filters.age) && (!filters.lv || b._lv === filters.lv) && (!filters.cat || b._cat === filters.cat);
   });
 
-  // 新刊：新しい順
-  var newBooks = allBooks.filter(function (b) { return b._added > 0; })   // 2026-11-16：新しい順に12冊まで
+  shownCount = filtered.length;
+
+  // new books: newest first
+  var newBooks = allBooks.filter(function (b) { return b._added > 0; })   // 2026-11-16: up to 12, newest first
     .sort(function (a, b) { return b._added - a._added; }).slice(0, SITE_CONFIG.new_arrival_max);
   var wrap = document.getElementById('new-arrivals-wrap');
   wrap.style.display = newBooks.length ? 'block' : 'none';
-  odNewSet(newBooks.map(bookCard).join(''));   // 2026-11-16：新刊の段は左へ自動で流れる
+  odNewSet(newBooks.map(bookCard).join(''));   // 2026-11-16: this row moves by itself
 
   var grid = document.getElementById('all-books-grid');
   grid.innerHTML = filtered.length ? filtered.map(bookCard).join('')
@@ -1752,7 +1834,7 @@ function bookCard(b) {
       '<div class="card-id">#' + e(id) + '</div>' +
     '</div></div>';
 }
-// 表紙のサムネイルを表示サイズに合う大きさで取得（Driveのサムネイルのときだけ）
+// cover thumbnail in the size of the display (Drive thumbnails only)
 function coverUrl(u) {
   var s = String(u);
   if (s.indexOf('drive.google.com/thumbnail') === -1) return s;
@@ -1780,6 +1862,19 @@ function lrUpdateView() {
   document.getElementById('lr-shelf-btn').style.display = on ? 'inline-block' : 'none';
   ['lr-hero-rd', 'lr-app-rd'].forEach(function (k) { document.getElementById(k).style.display = on ? '' : 'none'; });
   ['lr-hero-dl', 'lr-app-dl'].forEach(function (k) { document.getElementById(k).style.display = on ? 'none' : ''; });
+}
+// 2026-12-30: after a trial book: an invitation to register, above the login form
+function lrTryEnd() {
+  if (currentUser) return;
+  showLoginForm();
+  var box = document.getElementById('lr-tryend');
+  if (!box) {
+    box = document.createElement('div'); box.id = 'lr-tryend'; box.className = 'lr-tryend';
+    box.innerHTML = '<b>ມ່ວນບໍ? </b>ລົງທະບຽນຟຣີ ແລ້ວອ່ານປຶ້ມທັງໝົດໄດ້.<span class="en">Did you like it? Register for free and read all the books.</span>' +
+      '<a href="register.html?from=trial">✏️ ລົງທະບຽນ / Register</a> <a class="sub" href="lao_library_landing.html#try">📖 ລອງຫົວອື່ນ / Another book</a>';
+    var card = document.querySelector('#login-section .login-card'); card.parentNode.insertBefore(box, card);
+  }
+  window.scrollTo(0, 0);
 }
 // the pass has expired (90 days) → back to the login
 function lrAuthLost() {
@@ -1841,7 +1936,7 @@ function applyConfig(cfg) {
   renderOrgs(cfg0 || {});
   if (cfg0) applyConfig(cfg0);
   LIB.fetchConfig().then(applyConfig);
-  LIB.fetchBooks().catch(function () {});   // ログイン前から一覧を読み込み始める
+  LIB.fetchBooks().catch(function () {});   // start loading the list before the login
 
   document.querySelectorAll('a[href="FORM_URL_PLACEHOLDER"]').forEach(function (a) { a.href = SITE_CONFIG.registration_form_url; });
 
@@ -1854,16 +1949,19 @@ function applyConfig(cfg) {
 
   var saved = LIB.loadSession();
   if (saved && saved.email && (!urlEmail || norm(urlEmail) === norm(saved.email))) {
-    // ランディングで確認済み → もう一度は問い合わせない
+    // already checked on the top page → not asked again
     currentUser = saved;
     showCatalog();
     // v1.3: a session from before Read here has no pass yet → get it quietly, then show the Read buttons
     if (window.LR) LR.ensureToken(saved.email).then(function () { lrUpdateView(); if (allBooks.length) renderBooks(); });
   } else if (urlEmail && urlAuth === '1') {
-    // 古いリンク等（確認済みの記録が無い）→ 確認してから表示
+    // an old link (no record of the check) → check first
     document.getElementById('opening-msg').classList.add('show');
     doLogin();
   }
+  // 2026-12-30: ?try=ID → a trial book from the top page
+  var tryId = q.get('try');
+  if (tryId && /^\d{1,6}$/.test(tryId) && window.LR) LR.openTrial({ id: tryId, title: '', fileId: q.get('k') || '' });
 })();
 </script>
 </body>
